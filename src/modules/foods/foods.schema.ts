@@ -7,6 +7,19 @@ export const per100gSchema = z.object({
   fat: z.number(),
   satfat: z.number(),
   fiber: z.number(),
+  sugars: z.number().optional(),
+  sodium: z.number().optional(),
+  calcium_mg: z.number().optional(),
+  iron_mg: z.number().optional(),
+  potassium_mg: z.number().optional(),
+  magnesium_mg: z.number().optional(),
+  phosphorus_mg: z.number().optional(),
+  zinc_mg: z.number().optional(),
+  vitamin_c_mg: z.number().optional(),
+  vitamin_d_mcg: z.number().optional(),
+  vitamin_b12_mcg: z.number().optional(),
+  vitamin_a_mcg: z.number().optional(),
+  folate_mcg: z.number().optional(),
 });
 
 export const customFoodBodySchema = z.object({

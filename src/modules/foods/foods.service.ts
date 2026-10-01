@@ -91,7 +91,20 @@ interface WfaFood {
   carbs_g?: number;
   fats_g?: number;
   saturated_fats_g?: number;
+  sugars_g?: number;
   fiber_g?: number;
+  sodium_mg?: number;
+  calcium_mg?: number;
+  iron_mg?: number;
+  potassium_mg?: number;
+  magnesium_mg?: number;
+  phosphorus_mg?: number;
+  zinc_mg?: number;
+  vitamin_c_mg?: number;
+  vitamin_d_mcg?: number;
+  vitamin_b12_mcg?: number;
+  vitamin_a_mcg?: number;
+  folate_mcg?: number;
   is_verified?: boolean;
   source?: string;
 }
@@ -107,7 +120,20 @@ function wfaToOff(food: WfaFood) {
       'carbohydrates_100g': food.carbs_g ?? 0,
       'fat_100g': food.fats_g ?? 0,
       'saturated-fat_100g': food.saturated_fats_g ?? 0,
+      'sugars_100g': food.sugars_g ?? 0,
       'fiber_100g': food.fiber_g ?? 0,
+      'sodium_100mg': food.sodium_mg ?? 0,
+      'calcium_100mg': food.calcium_mg ?? 0,
+      'iron_100mg': food.iron_mg ?? 0,
+      'potassium_100mg': food.potassium_mg ?? 0,
+      'magnesium_100mg': food.magnesium_mg ?? 0,
+      'phosphorus_100mg': food.phosphorus_mg ?? 0,
+      'zinc_100mg': food.zinc_mg ?? 0,
+      'vitamin_c_100mg': food.vitamin_c_mg ?? 0,
+      'vitamin_d_100mcg': food.vitamin_d_mcg ?? 0,
+      'vitamin_b12_100mcg': food.vitamin_b12_mcg ?? 0,
+      'vitamin_a_100mcg': food.vitamin_a_mcg ?? 0,
+      'folate_100mcg': food.folate_mcg ?? 0,
     },
     unique_scans_n: food.is_verified ? 100000 : (food.source === 'crea' ? 80000 : 10000),
   };
