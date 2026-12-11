@@ -245,8 +245,8 @@ Per "steps":
 Regole steps: usa SOLO quando il testo menziona esplicitamente passi/step/step count (non attività sportive); count è il numero di passi come intero.
 
 Per "bulk_day":
-{"intent":"bulk_day","kcal":numero,"protein":numero,"carbs":numero,"fat":numero,"fiber":numero}
-Regole bulk_day: fiber 0 se non menzionata; usa solo se l'utente descrive l'intera giornata con macro aggregati, non un singolo pasto.`;
+{"intent":"bulk_day","kcal":numero,"protein":numero,"carbs":numero,"fat":numero,"fiber":numero,"targetDateHint":"oggi|ieri|domani|null"}
+Regole bulk_day: fiber 0 se non menzionata; targetDateHint "domani" se l'utente dice "domani", "ieri" se dice "ieri", "oggi" o null altrimenti; usa solo se l'utente descrive l'intera giornata con macro aggregati, non un singolo pasto.`;
 
 export async function aiIntent(text: string): Promise<unknown> {
   return callClaude(INTENT_SYSTEM, text);
