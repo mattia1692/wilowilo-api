@@ -1,12 +1,12 @@
 import type { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../shared/middleware/auth';
-import { customFoodBodySchema, idParamSchema, aiAnalyzeSchema, aiSuggestSchema, aiPlanSchema, aiPhotoSchema, aiUnifiedSchema, aiSmartScanSchema, savedMealBodySchema } from './foods.schema';
+import { customFoodBodySchema, idParamSchema, aiAnalyzeSchema, aiSuggestSchema, aiPlanSchema, aiPhotoSchema, aiUnifiedSchema, aiSmartScanSchema, aiIntentSchema, savedMealBodySchema } from './foods.schema';
 import {
   getCustomFoods, upsertCustomFood, deleteCustomFood,
   getSavedMeals, upsertSavedMeal, deleteSavedMeal,
   searchFoods, searchFoodsExtended, lookupBarcode,
   logSearchMiss,
-  aiAnalyze, aiSuggest, aiPlan, aiAnalyzePhoto, aiAnalyzeUnified, aiSmartScan, checkAiRate,
+  aiAnalyze, aiSuggest, aiPlan, aiAnalyzePhoto, aiAnalyzeUnified, aiSmartScan, aiIntent, checkAiRate,
 } from './foods.service';
 import { ValidationError, RateLimitError } from '../../shared/errors';
 
@@ -166,6 +166,17 @@ export async function foodsRoutes(fastify: FastifyInstance) {
       if (!parsed.success) throw new ValidationError('Immagine mancante o non valida');
 
       return reply.send(await aiSmartScan(parsed.data.image, parsed.data.mediaType));
+    });
+
+    // POST /ai/intent — classifica testo e restituisce intent + dati strutturati
+    authed.post('/ai/intent', async (request, reply) => {
+      const userId = request.user.sub;
+      if (!checkAiRate(userId)) throw new RateLimitError();
+
+      const parsed = aiIntentSchema.safeParse(request.body);
+      if (!parsed.success) throw new ValidationError('Campo text mancante');
+
+      return reply.send(await aiIntent(parsed.data.text));
     });
   });
 }

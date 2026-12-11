@@ -75,6 +75,10 @@ export const aiSmartScanSchema = z.object({
   mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']).default('image/jpeg'),
 });
 
+export const aiIntentSchema = z.object({
+  text: z.string().min(1).max(1000),
+});
+
 export type CustomFoodBody = z.infer<typeof customFoodBodySchema>;
 
 export const savedMealBodySchema = z.object({

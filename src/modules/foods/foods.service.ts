@@ -213,6 +213,40 @@ export async function aiAnalyze(food: string) {
   return callClaude(MACRO_SYSTEM, food);
 }
 
+const INTENT_SYSTEM = `Sei un assistente intelligente per il tracciamento della salute. Analizza il testo in italiano e classifica l'intent dell'utente, poi estrai i dati strutturati in un'unica chiamata.
+
+Intent possibili:
+- "food": pasto, alimento, cibo (es. "colazione con uova e pane", "250g petto di pollo", "pizza margherita")
+- "activity": attività fisica, allenamento, sport (es. "corsa 30 minuti", "palestra oggi", "nuoto 1 ora")
+- "weight": registrazione del peso corporeo (es. "pesato 78 kg", "oggi 76.5", "mi peso 80")
+- "supplement": farmaco o integratore (es. "tachipirina 1000mg", "vitamina D 1000 UI", "magnesio 300mg")
+- "bulk_day": giornata intera con macro globali aggregati, NON un pasto specifico (es. "giornata intera 2000 kcal 150g proteine", "oggi ho mangiato circa 1800 calorie e 120 proteine")
+
+Rispondi SOLO con JSON valido, nessun testo extra, nessun markdown.
+
+Per "food":
+{"intent":"food","items":[{"name":"nome breve","grams":numero,"kcal":numero,"protein":numero,"carbs":numero,"fat":numero,"satfat":numero,"fiber":numero,"ultra":boolean}]}
+Regole food: scomponi in alimenti principali; fiber OBBLIGATORIA; valori riferiti alle grammature specificate.
+
+Per "activity":
+{"intent":"activity","type":"corsa|nuoto|ciclismo|camminata|palestra|yoga|stretching|calcio|basket|tennis|boxe|pilates|generico","duration":minuti_interi_o_null,"intensity":"leggera|media|intensa","note":"testo originale"}
+Regole activity: duration null se non menzionata; intensità "media" come default.
+
+Per "weight":
+{"intent":"weight","weight":numero_kg_float}
+
+Per "supplement":
+{"intent":"supplement","kind":"farmaco|integratore","name":"nome prodotto","quantity":numero,"unit":"mg|ml|g"}
+Regole supplement: kind "farmaco" se è un medicinale (tachipirina, ibuprofene, antibiotico ecc.), "integratore" altrimenti; normalizza unità a mg/ml/g (es. 1000 UI vitamina D → 25 mcg → usa "mg" con il valore convertito se necessario, o mantieni come "mg").
+
+Per "bulk_day":
+{"intent":"bulk_day","kcal":numero,"protein":numero,"carbs":numero,"fat":numero,"fiber":numero}
+Regole bulk_day: fiber 0 se non menzionata; usa solo se l'utente descrive l'intera giornata con macro aggregati, non un singolo pasto.`;
+
+export async function aiIntent(text: string): Promise<unknown> {
+  return callClaude(INTENT_SYSTEM, text);
+}
+
 export async function aiAnalyzeUnified(
   food: string | undefined,
   images: { base64: string; mediaType: string }[] | undefined,
