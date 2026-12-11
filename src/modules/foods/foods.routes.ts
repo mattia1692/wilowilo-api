@@ -176,7 +176,7 @@ export async function foodsRoutes(fastify: FastifyInstance) {
       const parsed = aiIntentSchema.safeParse(request.body);
       if (!parsed.success) throw new ValidationError('Campo text mancante');
 
-      return reply.send(await aiIntent(parsed.data.text));
+      return reply.send(await aiIntent(parsed.data.text, parsed.data.image, parsed.data.mediaType));
     });
   });
 }

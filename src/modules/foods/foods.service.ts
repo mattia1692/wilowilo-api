@@ -189,7 +189,7 @@ const MACRO_SYSTEM ='Sei un nutrizionista. Scomponi il pasto descritto nei suoi 
 const SUGGEST_SYSTEM = 'Sei un nutrizionista esperto. Ti vengono dati i macro rimanenti da raggiungere oggi. Suggerisci 3 opzioni di pasto o spuntino concrete e realistiche che aiutino a raggiungere quei valori. Rispondi SOLO con JSON valido, nessun testo extra, nessun markdown. Struttura: {"suggestions":[{"name":"nome pasto","description":"descrizione breve e concreta","kcal":numero,"protein":numero,"carbs":numero,"fat":numero}]}';
 const PLAN_SYSTEM = 'Sei un nutrizionista esperto. Ti vengono forniti obiettivi calorici e/o di macronutrienti, più eventuali preferenze o esclusioni alimentari. Suggerisci 3 pasti concreti e realistici che rispettino quei valori. Rispondi SOLO con JSON valido, nessun testo extra, nessun markdown. Struttura: {"suggestions":[{"name":"nome pasto","description":"descrizione dettagliata con ingredienti e grammature","kcal":numero,"protein":numero,"carbs":numero,"fat":numero}]}';
 
-async function callClaude(system: string, userMessage: string): Promise<unknown> {
+async function callClaude(system: string, userMessage: string | unknown[]): Promise<unknown> {
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -223,32 +223,44 @@ Intent possibili:
 - "supplement": farmaco o integratore (es. "tachipirina 1000mg", "vitamina D 1000 UI", "magnesio 300mg")
 - "bulk_day": giornata intera con macro globali aggregati, NON un pasto specifico (es. "giornata intera 2000 kcal 150g proteine", "oggi ho mangiato circa 1800 calorie e 120 proteine")
 
+REGOLA DATE: ogni risposta deve includere "targetDateHint":"oggi"|"ieri"|"domani"|null.
+- "domani" se il testo contiene "domani", "per domani", "tomorrow"
+- "ieri" se contiene "ieri", "yesterday"
+- "oggi" o null altrimenti
+
 Rispondi SOLO con JSON valido, nessun testo extra, nessun markdown.
 
 Per "food":
-{"intent":"food","items":[{"name":"nome breve","grams":numero,"kcal":numero,"protein":numero,"carbs":numero,"fat":numero,"satfat":numero,"fiber":numero,"ultra":boolean}]}
+{"intent":"food","targetDateHint":"oggi|ieri|domani|null","items":[{"name":"nome breve","grams":numero,"kcal":numero,"protein":numero,"carbs":numero,"fat":numero,"satfat":numero,"fiber":numero,"ultra":boolean}]}
 Regole food: scomponi in alimenti principali; fiber OBBLIGATORIA; valori riferiti alle grammature specificate.
 
 Per "activity":
-{"intent":"activity","type":"corsa|nuoto|ciclismo|camminata|palestra|yoga|stretching|calcio|basket|tennis|boxe|pilates|generico","duration":minuti_interi_o_null,"intensity":"leggera|media|intensa","note":"testo originale"}
+{"intent":"activity","targetDateHint":"oggi|ieri|domani|null","type":"corsa|nuoto|ciclismo|camminata|palestra|yoga|stretching|calcio|basket|tennis|boxe|pilates|generico","duration":minuti_interi_o_null,"intensity":"leggera|media|intensa","note":"testo originale"}
 Regole activity: duration null se non menzionata; intensità "media" come default.
 
 Per "weight":
-{"intent":"weight","weight":numero_kg_float}
+{"intent":"weight","targetDateHint":"oggi|ieri|domani|null","weight":numero_kg_float}
 
 Per "supplement":
-{"intent":"supplement","kind":"farmaco|integratore","name":"nome prodotto","quantity":numero,"unit":"mg|ml|g"}
-Regole supplement: kind "farmaco" se è un medicinale (tachipirina, ibuprofene, antibiotico ecc.), "integratore" altrimenti; normalizza unità a mg/ml/g (es. 1000 UI vitamina D → 25 mcg → usa "mg" con il valore convertito se necessario, o mantieni come "mg").
+{"intent":"supplement","targetDateHint":"oggi|ieri|domani|null","kind":"farmaco|integratore","name":"nome prodotto","quantity":numero,"unit":"mg|ml|g"}
+Regole supplement: kind "farmaco" se è un medicinale (tachipirina, ibuprofene, antibiotico ecc.), "integratore" altrimenti.
 
 Per "steps":
-{"intent":"steps","count":numero_passi_interi}
-Regole steps: usa SOLO quando il testo menziona esplicitamente passi/step/step count (non attività sportive); count è il numero di passi come intero.
+{"intent":"steps","targetDateHint":"oggi|ieri|domani|null","count":numero_passi_interi}
+Regole steps: usa SOLO quando il testo menziona esplicitamente passi/step (non attività sportive).
 
 Per "bulk_day":
-{"intent":"bulk_day","kcal":numero,"protein":numero,"carbs":numero,"fat":numero,"fiber":numero,"targetDateHint":"oggi|ieri|domani|null"}
-Regole bulk_day: fiber 0 se non menzionata; targetDateHint "domani" se l'utente dice "domani", "ieri" se dice "ieri", "oggi" o null altrimenti; usa solo se l'utente descrive l'intera giornata con macro aggregati, non un singolo pasto.`;
+{"intent":"bulk_day","targetDateHint":"oggi|ieri|domani|null","kcal":numero,"protein":numero,"carbs":numero,"fat":numero,"fiber":numero}
+Regole bulk_day: fiber 0 se non menzionata; usa solo se l'utente descrive l'intera giornata con macro aggregati.`;
 
-export async function aiIntent(text: string): Promise<unknown> {
+export async function aiIntent(text: string, image?: string, mediaType?: string): Promise<unknown> {
+  if (image) {
+    const content = [
+      { type: 'image', source: { type: 'base64', media_type: mediaType || 'image/jpeg', data: image } },
+      { type: 'text', text },
+    ];
+    return callClaude(INTENT_SYSTEM, content);
+  }
   return callClaude(INTENT_SYSTEM, text);
 }
 
