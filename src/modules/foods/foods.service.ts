@@ -218,6 +218,7 @@ const INTENT_SYSTEM = `Sei un assistente intelligente per il tracciamento della 
 Intent possibili:
 - "food": pasto, alimento, cibo (es. "colazione con uova e pane", "250g petto di pollo", "pizza margherita")
 - "activity": attività fisica, allenamento, sport (es. "corsa 30 minuti", "palestra oggi", "nuoto 1 ora")
+- "steps": conteggio di passi (es. "10000 passi", "ho fatto 8000 passi", "9500 step oggi")
 - "weight": registrazione del peso corporeo (es. "pesato 78 kg", "oggi 76.5", "mi peso 80")
 - "supplement": farmaco o integratore (es. "tachipirina 1000mg", "vitamina D 1000 UI", "magnesio 300mg")
 - "bulk_day": giornata intera con macro globali aggregati, NON un pasto specifico (es. "giornata intera 2000 kcal 150g proteine", "oggi ho mangiato circa 1800 calorie e 120 proteine")
@@ -238,6 +239,10 @@ Per "weight":
 Per "supplement":
 {"intent":"supplement","kind":"farmaco|integratore","name":"nome prodotto","quantity":numero,"unit":"mg|ml|g"}
 Regole supplement: kind "farmaco" se è un medicinale (tachipirina, ibuprofene, antibiotico ecc.), "integratore" altrimenti; normalizza unità a mg/ml/g (es. 1000 UI vitamina D → 25 mcg → usa "mg" con il valore convertito se necessario, o mantieni come "mg").
+
+Per "steps":
+{"intent":"steps","count":numero_passi_interi}
+Regole steps: usa SOLO quando il testo menziona esplicitamente passi/step/step count (non attività sportive); count è il numero di passi come intero.
 
 Per "bulk_day":
 {"intent":"bulk_day","kcal":numero,"protein":numero,"carbs":numero,"fat":numero,"fiber":numero}
